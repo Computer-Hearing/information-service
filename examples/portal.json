@@ -1,0 +1,638 @@
+{
+  "schemaVersion": 2,
+  "updatedAt": "2026-11-29",
+  "name": "Компьютерный слух",
+  "description": "Нейросетевые модули анализа звука для беспилотного автомобиля.",
+  "projects": [
+    {
+      "id": "traffic",
+      "code": "TRF",
+      "name": "Распознавание дорожного трафика",
+      "shortName": "Трафик",
+      "subtitle": "Что делают участники движения вокруг",
+      "description": "Анализ звуков окружающего транспорта для распознавания событий дорожной обстановки.",
+      "classes": [
+        "car-acceleration",
+        "car-braking",
+        "car-horn",
+        "car-idling",
+        "emv-siren",
+        "motorcycle-acceleration",
+        "motorcycle-idling",
+        "tram-acceleration",
+        "tram-bell",
+        "tram-braking",
+        "tram-passing",
+        "truck-acceleration",
+        "truck-braking",
+        "truck-horn",
+        "truck-idling"
+      ],
+      "classesStatus": "ready",
+      "datasets": [
+        {
+          "id": "traffic-dataset-placeholder",
+          "name": "Траффик 15классов 3часа звуков",
+          "status": "ready",
+          "description": "Базовый датасет по задаче траффика - распознавание типа транспорта и характера его движения по звуку.\nСодержит примерно 6500 звуков по 2 секунды каждый. ",
+          "license": "Не известно",
+          "durationSeconds": 2,
+          "clipCount": 6500,
+          "sampleRateHz": 44100,
+          "channels": 2,
+          "split": null,
+          "downloads": [
+            {
+              "label": "Голик Д.; google-drive",
+              "format": "zip",
+              "url": "https://drive.google.com/file/d/1owwx8yQakGOLwW1D09h9c9d40EX6u78C/view?usp=sharing"
+            }
+          ],
+          "variants": [
+            {
+              "id": "variant-fadae12d",
+              "name": "multitask-spec-256x173",
+              "status": "ready",
+              "representation": "log_mel_spectrogram",
+              "preprocessing": null,
+              "clipCount": 6500,
+              "split": null,
+              "downloads": [
+                {
+                  "label": "Голик Д.; google-drive",
+                  "format": "npz",
+                  "url": "https://drive.google.com/file/d/13LieCj49Au8lSMPxTBeijDOAuoBm6Uc8/view?usp=sharing"
+                }
+              ]
+            },
+            {
+              "id": "variant-eb38f91e",
+              "name": "multitask-paths-to-files",
+              "status": "ready",
+              "representation": "audio",
+              "preprocessing": null,
+              "clipCount": 6500,
+              "split": null,
+              "downloads": [
+                {
+                  "label": "Голик Д.; google-drive",
+                  "format": "npz",
+                  "url": "https://drive.google.com/file/d/1j2qj76CPoEF7LbpIT96H3lwKfu5g8BMV/view?usp=sharing"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "models": [
+        {
+          "id": "traffic-model-placeholder",
+          "name": "MobileNet 1.0",
+          "status": "ready",
+          "description": "Модель одновременно предсказывает категорию транспорта (car, emv, motorcycle, tram, truck) и тип активности (acceleration,\nbell, braking, horn, idling, passing, siren) - multitask.\nКлючевой элемент — depthwise separable convolution, которая состоит из двух операций: Pointwise 1×1 * Depthwise 3×3.\n\nБлок Depthwise Separable Conv:\n• Depthwise: свёртка 3 × 3 с groups=in_channels;\n• BatchNorm + ReLU;\n• Pointwise: свёртка 1 × 1 для смешивания каналов;\n• BatchNorm + ReLU.\n\nАугментации (библиотека augmentations): AddGaussianNoise, PitchShift, TimeStretch, Shift, Gain.",
+          "architecture": "MobileNet v1",
+          "parameterCount": 189228,
+          "input": {
+            "representation": "log_mel_spectrogram",
+            "melBins": 256,
+            "frames": 173,
+            "channels": 1
+          },
+          "trainingDatasets": [
+            {
+              "datasetId": "traffic-dataset-placeholder",
+              "variantId": "variant-eb38f91e"
+            }
+          ],
+          "evaluations": [
+            {
+              "datasetId": "traffic-dataset-placeholder",
+              "variantId": "variant-eb38f91e",
+              "split": "test",
+              "metrics": {
+                "category accuracy": 0.9767,
+                "target accuracy": 0.9067,
+                "combined accuracy": 0.895,
+                "category F1 (weighted)": 0.9767,
+                "target F1 (weighted)": 0.9065,
+                "combined F1 (weighted)": 0.898,
+                "category F1 (macro)": 0.9783,
+                "target F1 (macro)": 0.9234,
+                "combined F1 (macro)": 0.9234,
+                "emv accuracy": 1,
+                "motorcycle accuracy": 0.9844,
+                "tram accuracy": 0.9829,
+                "truck accuracy": 0.9677,
+                "car accuracy": 0.9583,
+                "siren accuracy": 1,
+                "bell accuracy": 0.975,
+                "idling accuracy": 0.9594,
+                "horn accuracy": 0.9529,
+                "acceleration accuracy": 0.9015,
+                "passing accuracy": 0.8391,
+                "braking accuracy": 0.7929,
+                "emv-siren accuracy": 1,
+                "car-idling accuracy": 0.9783,
+                "truck-idling accuracy": 0.9643,
+                "tram-bell accuracy": 0.95,
+                "motorcycle-acceleration accuracy": 0.944,
+                "car-braking accuracy": 0.9348,
+                "car-horn accuracy": 0.9268,
+                "motorcycle-idling accuracy": 0.9254,
+                "car-acceleration accuracy": 0.9143,
+                "truck-horn accuracy": 0.9091,
+                "truck-acceleration accuracy": 0.875,
+                "tram-passing accuracy": 0.8391,
+                "truck-braking accuracy": 0.7917,
+                "tram-acceleration accuracy": 0.75,
+                "tram-braking accuracy": 0.6275
+              }
+            },
+            {
+              "datasetId": "traffic-dataset-placeholder",
+              "variantId": "variant-eb38f91e",
+              "split": "validation",
+              "metrics": {
+                "category accuracy": 0.9888,
+                "target accuracy": 0.9076,
+                "category F1 (macro)": 0.9896,
+                "target F1 (macro)": 0.929,
+                "best epoch": 94
+              }
+            }
+          ],
+          "artifacts": [
+            {
+              "format": "ipynb notebook",
+              "url": "https://colab.research.google.com/drive/1BaE2LL8hdH5H5JrbQoMJ6ghC6G4vnemF"
+            },
+            {
+              "format": "pth",
+              "url": "https://drive.google.com/file/d/1wIZMWV0MhM94HhMNn2u3H2J020MlfUjR/view?usp=sharing"
+            },
+            {
+              "format": "onnx",
+              "url": "https://drive.google.com/file/d/1sFg0Hpgr5YHJs7YehM8VXNwMjuH9gAS2/view?usp=sharing"
+            },
+            {
+              "format": "onnx.data",
+              "url": "https://drive.google.com/file/d/1NjJxuHqCsvTNJYLNS92cO7mA6eNKxJ2y/view?usp=sharing"
+            },
+            {
+              "format": "data processing *.ipynb",
+              "url": "https://colab.research.google.com/drive/11rI3yElxaiB8HmbEguLPQKek_EcMwC5R"
+            }
+          ]
+        },
+        {
+          "id": "model-48b6bc5e",
+          "name": "CGRU 1.0",
+          "status": "ready",
+          "description": "Эта модель проверяла гипотезу: добавление свёрточного frontend перед GRU (классическая схема CRNN) повышает качество за счёт локальной обработки спектра.\nОбучение производил: Валеев Карим.\nМодель решает две задачи одновременно: category - тип транспорта (5 классов: car, emv, motorcycle, tram, truck) и target - тип звука (7 классов: acceleration, bell, braking, horn, idling, passing, siren).\nЧисло параметров модели: 679 468",
+          "architecture": "CNN + GRU",
+          "parameterCount": 679468,
+          "input": {
+            "representation": "log_mel_spectrogram",
+            "melBins": 256,
+            "frames": 173,
+            "channels": 1
+          },
+          "trainingDatasets": [
+            {
+              "datasetId": "traffic-dataset-placeholder",
+              "variantId": "variant-fadae12d"
+            }
+          ],
+          "evaluations": [
+            {
+              "datasetId": "traffic-dataset-placeholder",
+              "variantId": "variant-fadae12d",
+              "split": "test",
+              "metrics": {
+                "category accuracy": 0.9915,
+                "target accuracy": 0.8908,
+                "category F1 (macro)": 0.992,
+                "target F1 (macro)": 0.9102,
+                "category F1 (weighted)": 0.9915,
+                "target F1 (weighted)": 0.8909,
+                "combined accuracy": 0.8855,
+                "combined F1 (macro)": 0.8761,
+                "combined F1 (weighted)": 0.8827
+              }
+            }
+          ],
+          "artifacts": []
+        },
+        {
+          "id": "model-b1ddb29a",
+          "name": "CLSTM 1.0",
+          "status": "draft",
+          "description": "В этом эксперименте CNN + GRU была заменена на CNN + LSTM.\nВопрос: есть ли смысл в «улучшенных» рекуррентных ячейках (GRU, LSTM)?\nЧисло параметров после замены: 728 876\nЭксперимент проводил Валеев Карим.\nLSTM vs GRU: +49 408 параметров (+33% в рекуррентном слое, +7,3% во всей модели) и лучшее качество по всем основным метрикам: −22 ошибки по комбинированному классу. То есть качество выросло с заменой на LSTM.",
+          "architecture": "CNN+LSTM",
+          "parameterCount": 728876,
+          "input": {
+            "representation": "log_mel_spectrogram",
+            "melBins": 256,
+            "frames": 173,
+            "channels": 1
+          },
+          "trainingDatasets": [
+            {
+              "datasetId": "traffic-dataset-placeholder",
+              "variantId": "variant-fadae12d"
+            }
+          ],
+          "evaluations": [
+            {
+              "datasetId": "traffic-dataset-placeholder",
+              "variantId": "variant-fadae12d",
+              "split": "test",
+              "metrics": {
+                "category accuracy": 0.9915,
+                "target accuracy": 0.912,
+                "category  F1 (macro)": 0.9921,
+                "target  F1 (macro)": 0.9246,
+                "target  F1 (weighted)": 0.9113,
+                "combined accuracy": 0.9088,
+                "combined F1 macro": 0.902,
+                "combined F1 weighted": 0.9069
+              }
+            }
+          ],
+          "artifacts": [
+            {
+              "format": "ipynb notebook",
+              "url": "https://colab.research.google.com/drive/1eSOjhudGcbka0W1K4ruXWkIzT-_Usxz-?usp=sharing"
+            }
+          ]
+        },
+        {
+          "id": "model-3f0c5c50",
+          "name": "ViT 1.0",
+          "status": "ready",
+          "description": "В эксперименте исследуется модель на основе Vision Transformer (ViT), адаптированная для обработки одноканальных аудиоспектрограмм. Модель решает две задачи одновременно: определение типа транспорта (5 классов) и его активности (7 классов). Общий объём датасета - 6281 аудиозапись. Достигнутая точность: 96.29% по категории транспорта и 81.97% по активности, что демонстрирует работоспособность выбранной архитектуры для аудиоклассификации.",
+          "architecture": "Vision Transformer",
+          "parameterCount": 1692940,
+          "input": {
+            "representation": "log_mel_spectrogram",
+            "melBins": 256,
+            "frames": 173,
+            "channels": 1
+          },
+          "trainingDatasets": [
+            {
+              "datasetId": "traffic-dataset-placeholder",
+              "variantId": "variant-fadae12d"
+            }
+          ],
+          "evaluations": [
+            {
+              "datasetId": "traffic-dataset-placeholder",
+              "variantId": "variant-fadae12d",
+              "split": "test",
+              "metrics": {
+                "category accuracy": 0.9629,
+                "target accuracy": 0.8197,
+                "combined accuracy": 0.8038,
+                "category F1 (macro)": 0.9641,
+                "target F1 (macro)": 0.8355,
+                "combined F1 (macro)": 0.621,
+                "category F1 (weighted)": 0.9628,
+                "target F1 (weighted)": 0.8161,
+                "combined F1 (weighted)": 0.8037
+              }
+            }
+          ],
+          "artifacts": [
+            {
+              "format": "ipynb notebook",
+              "url": "https://colab.research.google.com/drive/1btFzYdkdljJBaLyLVLJ8julWUXn3yyls"
+            },
+            {
+              "format": "data processing ipynb notebook",
+              "url": "https://colab.research.google.com/drive/11rI3yElxaiB8HmbEguLPQKek_EcMwC5R"
+            }
+          ]
+        },
+        {
+          "id": "model-7b80f507",
+          "name": "DARNN 1.0",
+          "status": "ready",
+          "description": "Идея для эксперимента: можно ли точнее распознать траффик по звуку, если одна RNN читает кадры по времени, а другая последовательно обрабатывает частотные полосы?\nТо есть есть RNN слой который анализирует время, а есть другой RNN слой, который анализирует бины частот. Далее выходы двух слоев конкатятся и далее идут головы классификации.\nПараметров у модели: 75 404",
+          "architecture": "dual-axis RNN",
+          "parameterCount": 75404,
+          "input": {
+            "representation": "log_mel_spectrogram",
+            "melBins": 256,
+            "frames": 173,
+            "channels": 1
+          },
+          "trainingDatasets": [
+            {
+              "datasetId": "traffic-dataset-placeholder",
+              "variantId": "variant-fadae12d"
+            }
+          ],
+          "evaluations": [
+            {
+              "datasetId": "traffic-dataset-placeholder",
+              "variantId": "variant-fadae12d",
+              "split": "test",
+              "metrics": {
+                "category accuracy": 0.9629,
+                "target accuracy": 0.8611,
+                "combined accuracy": 0.8388,
+                "category F1 (macro)": 0.9658,
+                "target F1 (macro)": 0.8741,
+                "combined F1 (macro)": 0.8211
+              }
+            }
+          ],
+          "artifacts": [
+            {
+              "format": "ipynb notebook",
+              "url": "https://colab.research.google.com/drive/16eJTYOD7FzUoriKvnk842aIn72qsEIW9?usp=sharing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "road",
+      "code": "SRF",
+      "name": "Тип дорожного покрытия",
+      "shortName": "Покрытие",
+      "subtitle": "Покрытие и его состояние по шуму шин",
+      "description": "Определение типа и состояния дорожного покрытия по звуку движения автомобиля.",
+      "classes": [
+        "Сухой асфальт",
+        "Мокрый асфальт",
+        "Гравий",
+        "Брусчатка",
+        "Снег",
+        "Грунт"
+      ],
+      "classesStatus": "draft",
+      "datasets": [
+        {
+          "id": "road-dataset-placeholder",
+          "name": "Базовый датасет покрытия",
+          "status": "ready",
+          "description": "Базовый датасет для задачи покрытия: предсказания типа дорожного покрытия по звуку. Каждый звук длительностью в 1 секунду\nВсего тут три класса:\n- dry_asphalt\n- wet_asphalt\n- snow\nВсего в датасете 18к записей: 13.7 на dry_asphalt, 1075 на snow, 3247 на wet_asphalt",
+          "license": "Не известно",
+          "durationSeconds": 1,
+          "clipCount": 18100,
+          "sampleRateHz": 44100,
+          "channels": 2,
+          "split": null,
+          "downloads": [
+            {
+              "label": "kirillvorotnikov; Kaggle",
+              "format": "zip",
+              "url": "https://www.kaggle.com/datasets/kirillvorotnikov2007/road-surface-dataset-moscow-polytech"
+            }
+          ],
+          "variants": [
+            {
+              "id": "variant-49556dc1",
+              "name": "road-surface-mel-256x173",
+              "status": "ready",
+              "representation": "log_mel_spectrogram",
+              "preprocessing": null,
+              "clipCount": 18100,
+              "split": null,
+              "downloads": [
+                {
+                  "label": "google-drive dataset",
+                  "format": "npz",
+                  "url": "https://drive.google.com/uc?id=1I_Ha-XwtoRO5W_ZG89s-uu6WE2RDEPzG"
+                },
+                {
+                  "label": "data processing: jupiter notebook",
+                  "format": "ipynb",
+                  "url": "https://drive.google.com/file/d/1jPJgidlzL4EllO0FDQ4fLv5uijarLbLX/view?usp=sharing"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "models": [
+        {
+          "id": "road-model-placeholder",
+          "name": "one-layer RNN",
+          "status": "ready",
+          "description": "Модель с одним двунаправленным RNN слоем (num_layers=1). Hidden_size = 128, input_size=256, T=173\nПараметров 99,587",
+          "architecture": "RNN",
+          "parameterCount": 99587,
+          "input": {
+            "representation": "log_mel_spectrogram",
+            "melBins": 256,
+            "frames": 173,
+            "channels": 1
+          },
+          "trainingDatasets": [
+            {
+              "datasetId": "road-dataset-placeholder",
+              "variantId": "variant-49556dc1"
+            }
+          ],
+          "evaluations": [
+            {
+              "datasetId": "road-dataset-placeholder",
+              "variantId": "variant-49556dc1",
+              "split": "test",
+              "metrics": {
+                "accuracy": 0.9897,
+                "F1 (macro)": 0.9621,
+                "F1 (weighted)": 0.9896
+              }
+            },
+            {
+              "datasetId": "road-dataset-placeholder",
+              "variantId": "variant-49556dc1",
+              "split": "test",
+              "metrics": {
+                "best epoch (val F1)": 69,
+                "accuracy": 0.99,
+                "F1 (macro)": 0.9639
+              }
+            }
+          ],
+          "artifacts": [
+            {
+              "format": "ipynb notebook",
+              "url": "https://colab.research.google.com/drive/1OFp8HnqDRUAalSLxTnfPywfPxpdQ28rq"
+            },
+            {
+              "format": "onnx",
+              "url": "https://colab.research.google.com/drive/1OFp8HnqDRUAalSLxTnfPywfPxpdQ28rq"
+            },
+            {
+              "format": "onnx.data",
+              "url": "https://drive.google.com/file/d/1qjzWMvBV8PdEs5WBak8pwrM_9-WUAdCM/view?usp=sharing"
+            },
+            {
+              "format": "pth",
+              "url": "https://drive.google.com/file/d/1Eve0y0Colmrgx-WqI_ts-zDk0XrvmehZ/view?usp=sharing"
+            },
+            {
+              "format": "data processing ipynb",
+              "url": "https://colab.research.google.com/drive/1jPJgidlzL4EllO0FDQ4fLv5uijarLbLX"
+            }
+          ]
+        },
+        {
+          "id": "model-a5117fc8",
+          "name": "simple transformer 1.0",
+          "status": "ready",
+          "description": "Тут модель обычного трансформера. Он обрабатывает спектрограмму как последовательность по времени: (B, T=173, input_size=256), где каждый шаг - спектральный срез в момент времени. \n\nАлександром Толстовым был проведен эксперимент, заменена рекуррентная модель на обычный трансформер (энкодер на базе nn.TransformerEncoder из PyTorch, не ViT) и уложились примерно в 0.83 млн параметров.\n\nАрхитектура базовой конфигурации:\n⦁ линейная проекция 256 -> 128 с LayerNorm;\n⦁ синусоидальное позиционное кодирование (без параметров);\n⦁ 4 слоя энкодера: 4 головы внимания, FFN 512, GELU, dropout 0.1, Pre-LN;\n⦁ усреднение по времени (mean pooling) и линейная голова на 3 класса;\n⦁ около 0.83 млн параметров (по ручному подсчёту).",
+          "architecture": "transformer",
+          "parameterCount": 826883,
+          "input": {
+            "representation": "log_mel_spectrogram",
+            "melBins": 256,
+            "frames": 173,
+            "channels": 1
+          },
+          "trainingDatasets": [
+            {
+              "datasetId": "road-dataset-placeholder",
+              "variantId": "variant-49556dc1"
+            }
+          ],
+          "evaluations": [
+            {
+              "datasetId": "road-dataset-placeholder",
+              "variantId": "variant-49556dc1",
+              "split": "test",
+              "metrics": {
+                "accuracy": 0.9819,
+                "F1 (macro)": 0.9483,
+                "F1 (weighted)": 0.9821,
+                "dry_asphalt precision": 0.9966,
+                "snow precision": 0.858,
+                "wet_asphalt precision": 0.9643,
+                "dry_asphalt recall": 0.9947,
+                "snow recall": 0.9379,
+                "wet_asphalt recall": 0.9425
+              }
+            },
+            {
+              "datasetId": "road-dataset-placeholder",
+              "variantId": "variant-49556dc1",
+              "split": "validation",
+              "metrics": {
+                "best epoch (val F1)": 25,
+                "accuracy": 0.98,
+                "F1 (macro)": 0.9407
+              }
+            }
+          ],
+          "artifacts": [
+            {
+              "format": "ipynb notebook",
+              "url": "https://colab.research.google.com/drive/13SbSG1PBN_jbjkQEy0bMYEtk5qoPtF6H"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "siren",
+      "code": "SRN",
+      "name": "Распознавание сирен",
+      "shortName": "Сирены",
+      "subtitle": "Спецтранспорт раньше, чем его видят камеры",
+      "description": "Обнаружение и распознавание сирен экстренных служб в окружающей звуковой обстановке.",
+      "classes": [
+        "Нет сирены",
+        "Wail",
+        "Yelp",
+        "Hi-Lo"
+      ],
+      "classesStatus": "draft",
+      "datasets": [
+        {
+          "id": "siren-dataset-placeholder",
+          "name": "Датасет — заглушка",
+          "status": "placeholder",
+          "description": "Описание и характеристики будут добавлены после выбора датасета.",
+          "license": null,
+          "durationSeconds": null,
+          "clipCount": null,
+          "sampleRateHz": null,
+          "channels": null,
+          "split": null,
+          "downloads": [],
+          "variants": []
+        }
+      ],
+      "models": [
+        {
+          "id": "siren-model-placeholder",
+          "name": "Модель — заглушка",
+          "status": "placeholder",
+          "description": "Архитектура, характеристики и результаты будут добавлены после выбора модели.",
+          "architecture": null,
+          "parameterCount": null,
+          "input": null,
+          "trainingDatasets": [],
+          "evaluations": [],
+          "artifacts": []
+        }
+      ]
+    },
+    {
+      "id": "diag",
+      "code": "DGN",
+      "name": "Диагностика авто",
+      "shortName": "Диагностика",
+      "subtitle": "Состояние машины в целом по звуку",
+      "description": "Анализ звуков автомобиля для выявления признаков неисправностей его узлов.",
+      "classes": [
+        "Исправно",
+        "Стук двигателя",
+        "Ремень ГРМ",
+        "Тормозные колодки",
+        "Подшипник ступицы",
+        "Выхлопная система",
+        "Генератор",
+        "Насос ГУР",
+        "Турбина",
+        "Подвеска"
+      ],
+      "classesStatus": "draft",
+      "datasets": [
+        {
+          "id": "diag-dataset-placeholder",
+          "name": "Датасет — заглушка",
+          "status": "placeholder",
+          "description": "Описание и характеристики будут добавлены после выбора датасета.",
+          "license": null,
+          "durationSeconds": null,
+          "clipCount": null,
+          "sampleRateHz": null,
+          "channels": null,
+          "split": null,
+          "downloads": [],
+          "variants": []
+        }
+      ],
+      "models": [
+        {
+          "id": "diag-model-placeholder",
+          "name": "Модель — заглушка",
+          "status": "placeholder",
+          "description": "Архитектура, характеристики и результаты будут добавлены после выбора модели.",
+          "architecture": null,
+          "parameterCount": null,
+          "input": null,
+          "trainingDatasets": [],
+          "evaluations": [],
+          "artifacts": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+.git
+.idea
+.vscode
+frontend
+contracts
+docs
+examples
+.github
+*.md
+.venv
+backups
