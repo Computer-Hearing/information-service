@@ -1,0 +1,68 @@
+name: Deploy editor
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - 'contracts/portal/**'
+      - '.github/workflows/deploy-editor.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-editor
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      # Статический ключ сервисного аккаунта Yandex Cloud.
+      AWS_ACCESS_KEY_ID: ${{ secrets.YC_STORAGE_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.YC_STORAGE_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: ${{ vars.YC_S3_REGION || 'ru-central1' }}
+      AWS_EC2_METADATA_DISABLED: "true"
+      # Yandex Object Storage не любит лишние checksum-заголовки AWS SDK.
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      PORTAL_BUCKET: ${{ vars.PORTAL_BUCKET || 'computer-hearing' }}
+      S3_ENDPOINT: ${{ vars.YC_S3_ENDPOINT || 'https://storage.yandexcloud.net' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+
+      - name: Check configuration
+        run: |
+          test -n "$PORTAL_BUCKET"
+          test -n "$AWS_ACCESS_KEY_ID"
+          test -n "$AWS_SECRET_ACCESS_KEY"
+          test -n "$S3_ENDPOINT"
+          test -f frontend/dist/editor.js
+
+      - name: Configure AWS CLI
+        run: aws configure set default.s3.addressing_style path
+
+      - name: Upload editor.js
+        run: |
+          aws s3 cp frontend/dist/editor.js "s3://${PORTAL_BUCKET}/editor/editor.js" \
+            --endpoint-url "$S3_ENDPOINT" \
+            --region "$AWS_DEFAULT_REGION" \
+            --content-type "application/javascript; charset=utf-8" \
+            --cache-control "public, max-age=300" \
+            --no-progress

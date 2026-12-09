@@ -1,0 +1,145 @@
+syntax = "proto3";
+
+package portal.v1;
+
+option go_package = "information-service/gen/portal/v1;portalv1";
+
+// PortalService — единственный API редактора.
+// Данные лежат в S3-совместимом бакете, сервис только читает и пишет объект.
+service PortalService {
+  // GetPortal возвращает текущий каталог и ETag объекта.
+  // Если объекта в бакете нет — CodeNotFound.
+  rpc GetPortal(GetPortalRequest) returns (GetPortalResponse);
+
+  // SavePortal валидирует каталог, проставляет updatedAt и пишет объект.
+  // expectedEtag сравнивается с текущим ETag (оптимистичная блокировка).
+  rpc SavePortal(SavePortalRequest) returns (SavePortalResponse);
+}
+
+message GetPortalRequest {}
+
+message GetPortalResponse {
+  Portal portal = 1;
+  // ETag объекта в S3 без кавычек.
+  string etag = 2;
+}
+
+message SavePortalRequest {
+  Portal portal = 1;
+  // Пустая строка означает "создать": запись разрешена только если объекта нет.
+  string expected_etag = 2;
+}
+
+message SavePortalResponse {
+  string etag = 1;
+  // Дата сохранения в формате YYYY-MM-DD (UTC).
+  string updated_at = 2;
+}
+
+// Portal — корень portal.json (schemaVersion 2).
+// Порядок полей задаёт порядок ключей в JSON, который читает основной фронт.
+message Portal {
+  int32 schema_version = 1;
+  optional string updated_at = 2;
+  string name = 3;
+  optional string description = 4;
+  repeated Project projects = 5;
+}
+
+message Project {
+  string id = 1;
+  optional string code = 2;
+  string name = 3;
+  optional string short_name = 4;
+  optional string subtitle = 5;
+  optional string description = 6;
+  repeated string classes = 7;
+  optional string classes_status = 8;
+  repeated Dataset datasets = 9;
+  repeated Model models = 10;
+}
+
+message Dataset {
+  string id = 1;
+  string name = 2;
+  optional string status = 3;
+  optional string description = 4;
+  optional string license = 5;
+  optional double duration_seconds = 6;
+  optional int32 clip_count = 7;
+  optional int32 sample_rate_hz = 8;
+  optional int32 channels = 9;
+  optional Split split = 10;
+  repeated Download downloads = 11;
+  repeated Variant variants = 12;
+}
+
+message Variant {
+  string id = 1;
+  string name = 2;
+  optional string status = 3;
+  optional string representation = 4;
+  optional Preprocessing preprocessing = 5;
+  optional int32 clip_count = 6;
+  optional Split split = 7;
+  repeated Download downloads = 8;
+}
+
+message Preprocessing {
+  optional int32 sample_rate_hz = 1;
+  optional int32 channels = 2;
+  optional double clip_duration_seconds = 3;
+  optional int32 n_fft = 4;
+  optional int32 hop_length = 5;
+  optional int32 mel_bins = 6;
+}
+
+message Split {
+  double train = 1;
+  double validation = 2;
+  double test = 3;
+}
+
+message Download {
+  optional string label = 1;
+  optional string format = 2;
+  string url = 3;
+}
+
+message Model {
+  string id = 1;
+  string name = 2;
+  optional string status = 3;
+  optional string description = 4;
+  optional string architecture = 5;
+  optional int32 parameter_count = 6;
+  optional ModelInput input = 7;
+  repeated TrainingDatasetRef training_datasets = 8;
+  repeated Evaluation evaluations = 9;
+  repeated Artifact artifacts = 10;
+}
+
+message ModelInput {
+  optional string representation = 1;
+  optional int32 mel_bins = 2;
+  optional int32 frames = 3;
+  optional int32 channels = 4;
+}
+
+message TrainingDatasetRef {
+  string dataset_id = 1;
+  optional string variant_id = 2;
+}
+
+message Evaluation {
+  string dataset_id = 1;
+  optional string variant_id = 2;
+  string split = 3;
+  // Имена метрик произвольные, значения — конечные числа.
+  map<string, double> metrics = 4;
+}
+
+message Artifact {
+  optional string format = 1;
+  string url = 2;
+}

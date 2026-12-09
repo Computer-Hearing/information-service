@@ -1,0 +1,59 @@
+name: Contracts
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'contracts/**'
+      - 'backend/gen/**'
+      - 'frontend/src/gen/**'
+      - '.github/workflows/contracts.yml'
+  pull_request:
+    paths:
+      - 'contracts/**'
+      - 'backend/gen/**'
+      - 'frontend/src/gen/**'
+      - '.github/workflows/contracts.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: bufbuild/buf-setup-action@v1
+
+      - name: Install generators
+        run: |
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
+          go install connectrpc.com/connect/cmd/protoc-gen-connect-go@v1.21.1
+          npm install -g @bufbuild/protoc-gen-es@2.16.0
+
+      - name: Lint
+        working-directory: contracts
+        run: buf lint
+
+      - name: Generate Go
+        working-directory: contracts
+        run: buf generate
+
+      - name: Generate TypeScript
+        working-directory: contracts
+        run: buf generate --template buf.gen.js.yaml
+
+      - name: Check generated code is committed
+        run: |
+          git diff --exit-code -- backend/gen frontend/src/gen
+          test -z "$(git status --porcelain -- backend/gen frontend/src/gen)"

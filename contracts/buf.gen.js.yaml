@@ -1,0 +1,11 @@
+version: v2
+inputs:
+  - directory: .
+    paths:
+      - portal/v1
+plugins:
+  # protoc-gen-es v2 генерирует и сообщения, и описание сервиса PortalService.
+  - local: protoc-gen-es
+    out: ../frontend/src/gen
+    opt:
+      - target=ts

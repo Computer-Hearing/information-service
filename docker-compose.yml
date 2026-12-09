@@ -1,0 +1,57 @@
+services:
+  # MinIO пока не нужен. Раскомментируйте блоки minio/minio-init и volume
+  # minio-data, если хотите поднять локальное S3-совместимое хранилище.
+  #
+  # minio:
+  #   image: minio/minio:latest
+  #   command: server /data --console-address ":9001"
+  #   environment:
+  #     MINIO_ROOT_USER: minioadmin
+  #     MINIO_ROOT_PASSWORD: minioadmin
+  #   ports:
+  #     - "9000:9000"
+  #     - "9001:9001"
+  #   volumes:
+  #     - minio-data:/data
+  #
+  # minio-init:
+  #   image: minio/mc:latest
+  #   depends_on:
+  #     - minio
+  #   entrypoint: >
+  #     /bin/sh -c "
+  #     until mc alias set local http://minio:9000 minioadmin minioadmin &&
+  #           mc mb --ignore-existing local/portal; do sleep 1; done;
+  #     mc anonymous set download local/portal;
+  #     mc version enable local/portal;
+  #     mc stat local/portal/portal.json >/dev/null 2>&1 ||
+  #       mc cp /seed/portal.json local/portal/portal.json
+  #     "
+  #   volumes:
+  #     - ./examples:/seed:ro
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      PORT: "${PORT:-8080}"
+      S3_ENDPOINT: "${S3_ENDPOINT:-}"
+      S3_REGION: "${S3_REGION:-us-east-1}"
+      S3_BUCKET: "${S3_BUCKET:-portal}"
+      S3_KEY: "${S3_KEY:-portal.json}"
+      # Пустое значение — бэкенд сам включит path-style при заданном S3_ENDPOINT.
+      S3_PATH_STYLE: "${S3_PATH_STYLE:-}"
+      AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:-}"
+      AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:-}"
+      AWS_REQUEST_CHECKSUM_CALCULATION: "${AWS_REQUEST_CHECKSUM_CALCULATION:-when_supported}"
+      AWS_RESPONSE_CHECKSUM_VALIDATION: "${AWS_RESPONSE_CHECKSUM_VALIDATION:-when_supported}"
+      CORS_ORIGINS: "${CORS_ORIGINS:-*}"
+      CORS_ALLOW_CREDENTIALS: "${CORS_ALLOW_CREDENTIALS:-false}"
+      MAX_BODY_BYTES: "${MAX_BODY_BYTES:-5242880}"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+    ports:
+      - "${PORT:-8080}:${PORT:-8080}"
+
+# volumes:
+#   minio-data:
