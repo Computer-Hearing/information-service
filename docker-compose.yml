@@ -35,18 +35,23 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     environment:
-      PORT: "8080"
+      PORT: "${PORT:-8080}"
       S3_ENDPOINT: "${S3_ENDPOINT:-}"
       S3_REGION: "${S3_REGION:-us-east-1}"
       S3_BUCKET: "${S3_BUCKET:-portal}"
       S3_KEY: "${S3_KEY:-portal.json}"
-      S3_PATH_STYLE: "${S3_PATH_STYLE:-false}"
+      # Пустое значение — бэкенд сам включит path-style при заданном S3_ENDPOINT.
+      S3_PATH_STYLE: "${S3_PATH_STYLE:-}"
       AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:-}"
       AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:-}"
+      AWS_REQUEST_CHECKSUM_CALCULATION: "${AWS_REQUEST_CHECKSUM_CALCULATION:-when_supported}"
+      AWS_RESPONSE_CHECKSUM_VALIDATION: "${AWS_RESPONSE_CHECKSUM_VALIDATION:-when_supported}"
       CORS_ORIGINS: "${CORS_ORIGINS:-*}"
+      CORS_ALLOW_CREDENTIALS: "${CORS_ALLOW_CREDENTIALS:-false}"
+      MAX_BODY_BYTES: "${MAX_BODY_BYTES:-5242880}"
       LOG_LEVEL: "${LOG_LEVEL:-info}"
     ports:
-      - "8080:8080"
+      - "${PORT:-8080}:${PORT:-8080}"
 
 # volumes:
 #   minio-data:

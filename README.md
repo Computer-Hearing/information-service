@@ -26,7 +26,13 @@
 docker compose up --build
 ```
 
-Compose поднимает только бэкенд на `http://localhost:8080`. Параметры S3 передаются через переменные окружения (`S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) — их можно положить в `.env` рядом с `docker-compose.yml`. Блок MinIO в compose оставлен закомментированным: раскомментируйте `minio`, `minio-init` и volume `minio-data`, если нужно локальное S3-совместимое хранилище.
+Compose поднимает только бэкенд на `http://localhost:8080`. Параметры S3 передаются через переменные окружения (`S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_KEY`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`) — их можно положить в `.env` рядом с `docker-compose.yml`. Шаблон с настройками Yandex Object Storage лежит в `.example.env`:
+
+```sh
+cp .example.env .env
+```
+
+Блок MinIO в compose оставлен закомментированным: раскомментируйте `minio`, `minio-init` и volume `minio-data`, если нужно локальное S3-совместимое хранилище.
 
 Бэкенд также можно запустить напрямую:
 
@@ -89,7 +95,7 @@ go test ./...
 | `PORT` | `8080` | HTTP-порт |
 | `S3_BUCKET` | — | бакет, обязательна |
 | `S3_KEY` | `portal.json` | ключ объекта |
-| `S3_ENDPOINT` | — | пусто для AWS, `http://minio:9000` для MinIO |
+| `S3_ENDPOINT` | — | пусто для AWS, `https://storage.yandexcloud.net` для Yandex Object Storage, `http://minio:9000` для MinIO |
 | `S3_REGION` | `us-east-1` | регион |
 | `S3_PATH_STYLE` | `true`, если задан `S3_ENDPOINT` | path-style адресация |
 | `CORS_ORIGINS` | `*` | список origin через запятую |
@@ -174,12 +180,14 @@ npm run build   # dist/editor.js
 - `.github/workflows/contracts.yml` — `buf lint`, генерация Go/TypeScript и проверка, что сгенерированный код закоммичен.
 - `.github/workflows/deploy-editor.yml` — при изменениях во `frontend/` собирает `editor.js` и загружает его в `s3://<bucket>/editor/editor.js` с `Content-Type: application/javascript` и коротким кэшем.
 
-Для деплоя редактора задайте в GitHub:
+Для деплоя редактора в Yandex Object Storage задайте в GitHub:
 
 - variable `PORTAL_BUCKET` — имя бакета;
-- variable `AWS_REGION` — регион (по умолчанию `us-east-1`);
-- secret `AWS_ROLE_ARN` — роль для OIDC (предпочтительно);
-- либо secrets `AWS_ACCESS_KEY_ID` и `AWS_SECRET_ACCESS_KEY`, если OIDC не используется.
+- variable `YC_S3_ENDPOINT` — endpoint, по умолчанию `https://storage.yandexcloud.net`;
+- variable `YC_S3_REGION` — регион, по умолчанию `ru-central1`;
+- secrets `YC_STORAGE_ACCESS_KEY_ID` и `YC_STORAGE_SECRET_ACCESS_KEY` — статический ключ сервисного аккаунта.
+
+Сервисному аккаунту достаточно роли `storage.uploader` на бакет или папку.
 
 Бэкенд собирается из `backend/Dockerfile` и разворачивается отдельно; в репозитории нет привязки к конкретной платформе.
 
